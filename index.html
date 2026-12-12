@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d18"><title>JSD Advanced Calculator</title>
+<meta name="theme-color" content="#090d18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png"><title>JSD Advanced Calculator</title>
 <style>
 :root{--bg:#090d18;--panel:#121a2b;--panel2:#1a2540;--txt:#eef3ff;--muted:#9aabc9;--accent:#8b5cf6;--green:#20c997;--danger:#ff647c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172341,var(--bg) 55%);color:var(--txt);font:15px system-ui,Arial;min-height:100vh;padding:18px}
@@ -106,5 +108,8 @@ $("emi").onclick=()=>{let p=Number(prompt("Loan amount (₹):")),r=Number(prompt
 ["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
 setInterval(()=>{if(!$("vault").classList.contains("hidden")&&Date.now()-lastActivity>120000)lock()},5000);
 if(!window.crypto?.subtle){alert("This app needs a secure browser context (GitHub Pages HTTPS).")}
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(console.error)); }
 </script>
 </body></html>
