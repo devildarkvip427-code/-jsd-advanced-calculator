@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>JSD Advanced Calculator</title>
+<style>
+:root{--bg:#090d18;--panel:#121a2b;--panel2:#1a2540;--txt:#eef3ff;--muted:#9aabc9;--accent:#8b5cf6;--green:#20c997;--danger:#ff647c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172341,var(--bg) 55%);color:var(--txt);font:15px system-ui,Arial;min-height:100vh;padding:18px}
+.app{max-width:520px;margin:20px auto;background:#0d1423;border:1px solid #263451;border-radius:24px;padding:20px;box-shadow:0 20px 70px #0008}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.brand{font-weight:900;letter-spacing:2px;font-size:22px}.tag{font-size:11px;color:#b9a4ff;border:1px solid #5b45a5;padding:5px 9px;border-radius:20px}
+.display{background:#080d18;border:1px solid #263451;border-radius:16px;padding:18px;margin-bottom:14px;text-align:right;min-height:100px;overflow:hidden}
+#expr{color:var(--muted);min-height:24px;overflow-wrap:anywhere}#result{font-size:34px;font-weight:700;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.keys button,button{border:0;border-radius:12px;padding:15px 8px;background:var(--panel2);color:var(--txt);font-size:17px;font-weight:650;cursor:pointer}.keys button:active,button:active{transform:scale(.97)}.keys .op{color:#c5a9ff;background:#292044}.keys .hide{background:#5b3ab2}.keys .equal{background:var(--green);color:#06150f}.keys .clear{color:#ff9aaa}
+.panel{margin-top:16px;background:var(--panel);border:1px solid #263451;border-radius:16px;padding:16px}
+.hidden{display:none!important}h2{font-size:19px;margin:0 0 12px}p,.muted{color:var(--muted);line-height:1.5;font-size:13px}
+input,textarea,select{width:100%;padding:13px;margin:7px 0 12px;border-radius:10px;border:1px solid #344463;background:#080f1d;color:var(--txt);font:inherit}
+textarea{min-height:120px;resize:vertical}label{font-size:13px;color:#c4d0e8}
+.action{background:var(--accent);width:100%;margin:6px 0}.secondary{background:#263451;width:100%;margin:6px 0}.danger{background:#642b3a;width:100%;margin:6px 0}
+.row{display:flex;gap:8px}.row>*{flex:1}.notice{padding:10px;border-radius:10px;background:#17243c;color:#b9c9e8;font-size:12px;margin:10px 0}
+.pattern{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:230px;margin:15px auto}.dot{aspect-ratio:1;border-radius:50%;background:#293957;border:2px solid #7185aa;padding:0}.dot.selected{background:var(--accent);border-color:#d7c8ff}
+small{color:var(--muted)}footer{text-align:center;color:#7182a3;font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">⚡ JSD</div><div class="tag">ADVANCED CALCULATOR</div></header>
+<section id="calculator">
+<div class="display"><div id="expr"></div><div id="result">0</div></div>
+<div class="keys" id="keys">
+<button class="clear" data-v="AC">AC</button><button data-v="DEL">⌫</button><button class="op" data-v="%">%</button><button class="op" data-v="/">÷</button>
+<button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button class="op" data-v="*">×</button>
+<button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button class="op" data-v="-">−</button>
+<button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button class="op" data-v="+">+</button>
+<button class="hide" data-v="HIDE">HIDE</button><button data-v="0">0</button><button data-v=".">.</button><button class="equal" data-v="=">=</button>
+<button class="op" data-v="sin(">sin</button><button class="op" data-v="cos(">cos</button><button class="op" data-v="tan(">tan</button><button class="op" data-v="sqrt(">√</button>
+<button class="op" data-v="log(">log</button><button class="op" data-v="ln(">ln</button><button class="op" data-v="^">xʸ</button><button class="op" data-v="(">(</button>
+</div>
+<div class="notice">Tap HIDE to open the protected private area. Set up your security on first use.</div>
+</section>
+
+<section id="setup" class="panel hidden">
+<h2>🔐 Create your security</h2><p>First-time setup. Remember all three secrets. They are used to encrypt your vault.</p>
+<label>Create PIN (4–8 digits)</label><input id="newPin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN">
+<label>Confirm PIN</label><input id="confirmPin" type="password" inputmode="numeric" maxlength="8" placeholder="Confirm PIN">
+<label>Create pattern: tap at least 4 dots in order</label><div class="pattern" id="setupPattern"></div><small id="setupPatternText">No pattern selected</small>
+<label>Recovery question</label><select id="question"><option value="">Choose a question</option><option>What was the name of your first school?</option><option>What is your childhood nickname?</option><option>What is your favourite place?</option><option>What is your own custom question?</option></select>
+<label>Recovery answer</label><input id="answer" type="password" placeholder="Answer (case-insensitive)">
+<button class="action" id="create">Create encrypted vault</button><button class="secondary" id="cancelSetup">Cancel</button>
+<div class="notice">Keep your PIN, pattern and answer safe. If all are lost, encrypted vault data cannot be recovered.</div>
+</section>
+
+<section id="unlock" class="panel hidden">
+<h2>🛡️ Multi-layer unlock</h2><p>Enter all three credentials to decrypt your private vault.</p>
+<label>PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+<label>Pattern (tap the dots in order)</label><div class="pattern" id="loginPattern"></div><small id="loginPatternText">No pattern selected</small>
+<label>Recovery answer</label><input id="recovery" type="password" placeholder="Recovery answer">
+<button class="action" id="unlockBtn">Unlock Secret Mode</button>
+<button class="secondary" id="recoveryHelp">Show recovery question</button>
+<button class="secondary" id="back">Back to calculator</button>
+<p id="lockMessage" class="muted"></p>
+</section>
+
+<section id="vault" class="panel hidden">
+<div class="row"><h2>🔒 Private Vault</h2><button id="lockNow" style="padding:8px 12px;font-size:13px">Lock</button></div>
+<div class="notice">Your note is encrypted in this browser using AES-GCM. It is not uploaded to GitHub.</div>
+<label>Private notes</label><textarea id="notes" placeholder="Write private notes here..."></textarea>
+<button class="action" id="saveNotes">Encrypt & Save Notes</button>
+<h2 style="margin-top:20px">Advanced tools</h2>
+<div class="row"><button id="gst">GST Calculator</button><button id="emi">EMI Calculator</button></div>
+<div id="toolOutput" class="notice">Choose a tool to calculate.</div>
+<button class="danger" id="reset">Erase local vault & reset security</button>
+</section>
+<footer>JSD • Runs locally in your browser • GitHub Pages ready</footer>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let expression="",lastResult="0",key=null,patternSetup=[],patternLogin=[],lastActivity=Date.now(),lockedUntil=0;
+const enc=new TextEncoder(),dec=new TextDecoder();
+const show=id=>["calculator","setup","unlock","vault"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const config=()=>JSON.parse(localStorage.getItem("jsdConfig")||"null");
+function drawPattern(id,arr,mode){const el=$(id);el.innerHTML="";for(let i=0;i<9;i++){const d=document.createElement("button");d.className="dot"+(arr.includes(i)?" selected":"");d.type="button";d.textContent=arr.includes(i)?arr.indexOf(i)+1:"";d.onclick=()=>{if(arr.includes(i))return;arr.push(i);drawPattern(id,arr,mode);$(mode==="setup"?"setupPatternText":"loginPatternText").textContent=arr.map(x=>x+1).join(" → ");};el.appendChild(d)}}
+drawPattern("setupPattern",patternSetup,"setup");drawPattern("loginPattern",patternLogin,"login");
+function secretMaterial(pin,pat,ans){return `${pin}|${pat.join(",")}|${ans.trim().toLowerCase()}`;}
+async function derive(material,salt){const base=await crypto.subtle.importKey("raw",enc.encode(material),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encrypt(text,k){const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,enc.encode(text));return {iv:b64(iv),data:b64(data)}}
+async function decrypt(obj,k){return dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(obj.iv)},k,un64(obj.data)))}
+function attempts(){return Number(localStorage.getItem("jsdFails")||0)}
+function lockout(){return Number(localStorage.getItem("jsdLockUntil")||0)}
+function setFail(){let n=attempts()+1;localStorage.setItem("jsdFails",n);if(n>=5){localStorage.setItem("jsdLockUntil",Date.now()+60000);localStorage.setItem("jsdFails","0")}}
+function remaining(){return Math.max(0,Math.ceil((lockout()-Date.now())/1000))}
+$("keys").addEventListener("click",e=>{const v=e.target.dataset.v;if(!v)return;if(v==="HIDE"){if(config())openUnlock();else show("setup");return}if(v==="AC")expression="";else if(v==="DEL")expression=expression.slice(0,-1);else if(v==="="){try{lastResult=String(safeEval(expression));expression=lastResult}catch{lastResult="Error"}$("expr").textContent=expression;$("result").textContent=lastResult;return}else expression+=v;$("expr").textContent=expression;$("result").textContent=expression||"0"});
+function safeEval(s){if(!s||!/^[0-9+\-*/().,%\s^a-zA-Z]+$/.test(s))throw Error();s=s.replace(/\b(sin|cos|tan|sqrt|log|ln)\(/g,(_,f)=>({sin:"Math.sin",cos:"Math.cos",tan:"Math.tan",sqrt:"Math.sqrt",log:"Math.log10",ln:"Math.log"}[f])+"(").replace(/\^/g,"**").replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");if(!/^[0-9+\-*/().\sA-Za-z]+$/.test(s)||/[A-Za-z]+/.test(s.replace(/Math\.(?:sin|cos|tan|sqrt|log10|log)/g,"")))throw Error();const n=Function('"use strict";return ('+s+')')();if(!Number.isFinite(n))throw Error();return Number(n.toPrecision(12))}
+async function createVault(){const pin=$("newPin").value,cp=$("confirmPin").value,ans=$("answer").value;if(!/^\d{4,8}$/.test(pin)||pin!==cp)return alert("PIN must be 4–8 digits and both entries must match.");if(patternSetup.length<4)return alert("Choose at least 4 pattern dots.");if(!$("question").value||ans.trim().length<2)return alert("Choose a recovery question and answer.");const salt=crypto.getRandomValues(new Uint8Array(16));try{const k=await derive(secretMaterial(pin,patternSetup,ans),salt);const blob=await encrypt("",k);localStorage.setItem("jsdConfig",JSON.stringify({salt:b64(salt),check:blob,question:$("question").value,autoLock:120}));localStorage.setItem("jsdFails","0");key=k;show("vault");$("notes").value=""}catch(e){alert("Secure setup failed. Use HTTPS or localhost.")}}
+$("create").onclick=createVault;$("cancelSetup").onclick=()=>show("calculator");
+function openUnlock(){patternLogin=[];drawPattern("loginPattern",patternLogin,"login");$("pin").value="";$("recovery").value="";$("lockMessage").textContent="";show("unlock")}
+$("back").onclick=()=>show("calculator");$("recoveryHelp").onclick=()=>{const c=config();alert(c?"Recovery question: "+c.question:"No vault configured")};
+$("unlockBtn").onclick=async()=>{if(remaining()>0){$("lockMessage").textContent=`Too many attempts. Try again in ${remaining()} seconds.`;return}const c=config(),pin=$("pin").value,ans=$("recovery").value;if(!c)return show("setup");if(!/^\d{4,8}$/.test(pin)||patternLogin.length<4||!ans.trim()){setFail();$("lockMessage").textContent="All three security checks are required.";return}try{const k=await derive(secretMaterial(pin,patternLogin,ans),un64(c.salt));await decrypt(c.check,k);key=k;localStorage.setItem("jsdFails","0");localStorage.removeItem("jsdLockUntil");const saved=localStorage.getItem("jsdNotes");$("notes").value=saved?await decrypt(JSON.parse(saved),key):"";show("vault");lastActivity=Date.now()}catch(e){setFail();$("lockMessage").textContent=remaining()>0?"5 failed attempts. Locked for 60 seconds.":"Credentials incorrect. Attempts remaining: "+(5-attempts())}}
+$("saveNotes").onclick=async()=>{if(!key)return;try{localStorage.setItem("jsdNotes",JSON.stringify(await encrypt($("notes").value,key)));alert("Encrypted notes saved on this device.")}catch(e){alert("Could not save securely.")}};
+function lock(){key=null;$("notes").value="";show("calculator")}
+$("lockNow").onclick=lock;$("reset").onclick=()=>{if(confirm("Permanently erase local vault and security settings? This cannot be undone.")){["jsdConfig","jsdNotes","jsdFails","jsdLockUntil"].forEach(k=>localStorage.removeItem(k));key=null;patternSetup=[];drawPattern("setupPattern",patternSetup,"setup");show("calculator")}};
+$("gst").onclick=()=>{let amount=Number(prompt("Amount (₹):"));let rate=Number(prompt("GST rate (%):", "18"));if(Number.isFinite(amount)&&Number.isFinite(rate))$("toolOutput").textContent=`GST: ₹${(amount*rate/100).toFixed(2)} | Total: ₹${(amount*(1+rate/100)).toFixed(2)}`};
+$("emi").onclick=()=>{let p=Number(prompt("Loan amount (₹):")),r=Number(prompt("Annual interest rate (%):"))/1200,n=Number(prompt("Months:"));if(p>0&&n>0&&r>=0){let m=r===0?p/n:p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);$("toolOutput").textContent=`Monthly EMI: ₹${m.toFixed(2)} | Total: ₹${(m*n).toFixed(2)}`}};
+["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>lastActivity=Date.now(),{passive:true}));
+setInterval(()=>{if(!$("vault").classList.contains("hidden")&&Date.now()-lastActivity>120000)lock()},5000);
+if(!window.crypto?.subtle){alert("This app needs a secure browser context (GitHub Pages HTTPS).")}
+</script>
+</body></html>
